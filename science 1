@@ -1,0 +1,39 @@
+
+const questions = {
+"Gravitation": [
+{q:"Who proposed the universal law of gravitation?",o:["Einstein","Newton","Galileo","Faraday"],a:1},
+{q:"What is the SI unit of force?",o:["Joule","Newton","Watt","Pascal"],a:1},
+{q:"What is the approximate value of g on Earth?",o:["9.8 m/s²","5 m/s²","15 m/s²","20 m/s²"],a:0},
+{q:"Which force keeps planets in orbit around the Sun?",o:["Magnetic","Frictional","Gravitational","Muscular"],a:2},
+{q:"What is the SI unit of mass?",o:["Newton","Kilogram","Joule","Metre"],a:1},
+{q:"What is the weight of an object?",o:["Mass × gravity","Mass ÷ gravity","Mass + gravity","Mass − gravity"],a:0},
+{q:"Does mass change with location?",o:["Always","Never","Sometimes","Only on Earth"],a:1},
+{q:"Which instrument measures weight?",o:["Thermometer","Spring balance","Barometer","Ammeter"],a:1},
+{q:"What is the direction of gravitational force?",o:["Away from Earth","Towards Earth","Upward","Sideways"],a:1},
+{q:"What happens to gravitational force when distance increases?",o:["Increases","Decreases","Remains same","Becomes zero always"],a:1}
+],
+"Periodic Classification of Elements": [
+{q:"Who proposed the periodic law based on atomic mass?",o:["Mendeleev","Newton","Dalton","Rutherford"],a:0},
+{q:"Who developed the modern periodic table?",o:["Moseley","Bohr","Einstein","Thomson"],a:0},
+{q:"Horizontal rows in the periodic table are called?",o:["Groups","Periods","Blocks","Series"],a:1},
+{q:"Vertical columns are called?",o:["Periods","Groups","Rows","Shells"],a:1},
+{q:"How many periods are there in the modern periodic table?",o:["7","8","18","6"],a:0},
+{q:"How many groups are there?",o:["7","8","18","16"],a:2},
+{q:"What is the atomic number of hydrogen?",o:["1","2","3","4"],a:0},
+{q:"Which element is a noble gas?",o:["Sodium","Chlorine","Neon","Calcium"],a:2},
+{q:"Elements in the same group have similar?",o:["Chemical properties","Atomic masses","Colours","Densities"],a:0},
+{q:"The modern periodic table is arranged by increasing?",o:["Atomic mass","Atomic number","Density","Valency"],a:1}
+],
+"Chemical Reactions and Equations": [
+{q:"What is a chemical reaction?",o:["A physical change","Formation of new substances","Change in shape only","Melting"],a:1},
+{q:"Which gas is released when zinc reacts with dilute HCl?",o:["Oxygen","Hydrogen","Nitrogen","Carbon dioxide"],a:1},
+{q:"What is the chemical formula of water?",o:["CO2","H2O","O2","NaCl"],a:1},
+{q:"Rusting is an example of?",o:["Oxidation","Reduction","Neutralisation","Distillation"],a:0},
+{q:"Which symbol represents a gas?",o:["(s)","(l)","(g)","(aq)"],a:2},
+{q:"A balanced equation has equal numbers of?",o:["Molecules","Atoms of each element","Compounds","Products"],a:1},
+{q:"What is the colour of copper sulphate solution?",o:["Red","Blue","Green","Yellow"],a:1},
+{q:"Which reaction releases heat?",o:["Endothermic","Exothermic","Reversible","Photochemical"],a:1},
+{q:"What is the formula of sodium chloride?",o:["NaOH","NaCl","HCl","KCl"],a:1},
+{q:"Breaking a compound into simpler substances is called?",o:["Combination","Decomposition","Displacement","Neutralisation"],a:1}
+]
+};
