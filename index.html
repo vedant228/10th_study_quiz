@@ -5,31 +5,86 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>10th AI Study Quiz</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101522;color:white;font-family:Arial}
-header{background:#19243a;padding:20px;text-align:center}
-header h1{color:#55c8ff}
-main{padding:16px;max-width:850px;margin:auto}
+body{
+ margin:0;
+ background:#101522;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#19243a;
+ padding:22px 12px;
+ text-align:center;
+ border-bottom:2px solid #168bd0;
+}
+header h1{color:#55c8ff;margin:5px}
+header p{color:#b9c9dc}
+main{max-width:850px;margin:auto;padding:16px}
 h2{color:#55c8ff}
-.card{background:#202c42;padding:17px;margin:12px 0;border-radius:12px;cursor:pointer;border:1px solid #35445e}
-button{background:#168bd0;color:white;border:0;padding:13px 18px;border-radius:9px;margin:6px;cursor:pointer;font-size:15px}
-.option{display:block;width:100%;text-align:left;background:#293952;margin:10px 0}
-.option:disabled{opacity:1}
-.correct{background:#167b50}
-.wrong{background:#a83242}
-.hidden{display:none}
+.card{
+ background:#202c42;
+ padding:18px;
+ margin:12px 0;
+ border-radius:12px;
+ border:1px solid #35445e;
+ cursor:pointer;
+ transition:.2s;
+}
+.card:active{background:#304766}
+button{
+ background:#168bd0;
+ color:white;
+ border:0;
+ padding:12px 17px;
+ border-radius:9px;
+ margin:6px 3px;
+ cursor:pointer;
+ font-size:15px;
+}
+button:disabled{opacity:.7}
+.option{
+ display:block;
+ width:100%;
+ text-align:left;
+ background:#293952;
+ margin:10px 0;
+ padding:15px;
+}
+.correct{background:#167b50!important}
+.wrong{background:#a83242!important}
+.hidden{display:none!important}
+#feedback{
+ background:#202c42;
+ padding:14px;
+ border-radius:10px;
+ line-height:1.6;
+}
+#progress{color:#55c8ff}
+.stat{
+ display:inline-block;
+ background:#202c42;
+ padding:12px;
+ border-radius:9px;
+ margin:5px;
+}
+footer{text-align:center;color:#8798ad;padding:20px}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>🎓 10th AI Study Quiz</h1>
 <p>Learn • Practice • Achieve 90+</p>
 </header>
+
 <main>
 
 <section id="home">
-<h2>Select Subject</h2>
+<h2>📚 Select Your Subject</h2>
 <div id="subjects"></div>
 </section>
 
@@ -46,27 +101,40 @@ button{background:#168bd0;color:white;border:0;padding:13px 18px;border-radius:9
 <h3 id="question"></h3>
 <div id="options"></div>
 <p id="feedback"></p>
-<button id="next" class="hidden" onclick="nextQuestion()">Next Question →</button>
+<button id="next" class="hidden" onclick="nextQuestion()">
+Next Question →
+</button>
 </section>
 
 <section id="result" class="hidden">
-<h2>🏆 Your Final Result</h2>
+<h2>🏆 Final Result</h2>
 <h1 id="score"></h1>
-<p id="percentage"></p>
-<p id="details"></p>
-<button onclick="goHome()">Back to Subjects</button>
+<h2 id="percentage"></h2>
+<div>
+<span class="stat" id="correctCount"></span>
+<span class="stat" id="wrongCount"></span>
+</div>
+<p id="resultMessage"></p>
+<button onclick="restartQuiz()">Try Again</button>
+<button onclick="goHome()">Home</button>
 </section>
 
 </main>
 
+<footer>10th AI Study Quiz | Keep Learning 🚀</footer>
+
 <script>
+
+// SUBJECTS AND CHAPTERS
+
 const subjects = {
 "Science 1":[
 "Gravitation","Periodic Classification of Elements",
 "Chemical Reactions and Equations","Effects of Electric Current",
-"Heat","Refraction of Light","Lenses",
-"Metallurgy","Carbon Compounds","Space Missions"
+"Heat","Refraction of Light","Lenses","Metallurgy",
+"Carbon Compounds","Space Missions"
 ],
+
 "Science 2":[
 "Life Processes in Living Organisms Part 1",
 "Life Processes in Living Organisms Part 2",
@@ -75,34 +143,39 @@ const subjects = {
 "Cell Biology and Biotechnology","Social Health",
 "Disaster Management"
 ],
+
 "Maths 1":[
-"Linear Equations in Two Variables","Quadratic Equations",
-"Arithmetic Progression","Financial Planning",
-"Probability","Statistics"
+"Linear Equations in Two Variables",
+"Quadratic Equations","Arithmetic Progression",
+"Financial Planning","Probability","Statistics"
 ],
+
 "Maths 2":[
 "Similarity","Pythagoras Theorem","Circle",
 "Geometric Constructions","Co-ordinate Geometry",
 "Trigonometry","Mensuration"
 ],
+
 "English":[
 "Prose","Poetry","Reading Skills","Grammar","Writing Skills"
 ],
+
 "Marathi":[
 "गद्य","पद्य","स्थूलवाचन","भाषाभ्यास","लेखन कौशल्य"
 ],
+
 "Hindi":[
 "गद्य","पद्य","पूरक पठन","व्याकरण","लेखन कौशल"
 ],
+
 "History":[
 "इतिहासलेखन : पाश्चात्त्य परंपरा",
-"इतिहासलेखन : भारतीय परंपरा",
-"उपयोजित इतिहास","भारतीय कलांचा इतिहास",
-"प्रसारमाध्यमे आणि इतिहास",
-"मनोरंजनाची माध्यमे आणि इतिहास",
-"खेळ आणि इतिहास","पर्यटन आणि इतिहास",
-"ऐतिहासिक ठेव्यांचे जतन"
+"इतिहासलेखन : भारतीय परंपरा","उपयोजित इतिहास",
+"भारतीय कलांचा इतिहास","प्रसारमाध्यमे आणि इतिहास",
+"मनोरंजनाची माध्यमे आणि इतिहास","खेळ आणि इतिहास",
+"पर्यटन आणि इतिहास","ऐतिहासिक ठेव्यांचे जतन"
 ],
+
 "Geography":[
 "क्षेत्रभेट","स्थान-विस्तार व विस्तार",
 "भौगोलिक विभाग","हवामान",
@@ -112,20 +185,91 @@ const subjects = {
 ]
 };
 
+
+// QUESTION BANK
+// Add 100 unique questions to each chapter here.
+// a = correct answer index (0,1,2,3)
+
 const questionBank = {
+
 "Gravitation":[
-{q:"What is the SI unit of universal gravitational constant?",
-o:["Newton","N m²/kg²","Joule","Pascal"],a:1,e:"The SI unit of G is N m²/kg²."},
-{q:"The value of acceleration due to gravity on Earth is approximately:",
-o:["9.8 m/s²","8.9 m/s²","10.8 m/s²","6.7 m/s²"],a:0,e:"The average value of g is 9.8 m/s²."},
-{q:"Who proposed the universal law of gravitation?",
-o:["Einstein","Newton","Galileo","Kepler"],a:1,e:"Sir Isaac Newton proposed the law."},
-{q:"If distance between two objects is doubled, gravitational force becomes:",
-o:["Double","Half","One-fourth","Four times"],a:2,e:"Force is inversely proportional to the square of distance."},
-{q:"What is the shape of the orbit of planets around the Sun?",
-o:["Circular only","Elliptical","Square","Straight line"],a:1,e:"Planets move in elliptical orbits."}
+
+{
+q:"Who proposed the universal law of gravitation?",
+o:["Einstein","Newton","Galileo","Kepler"],
+a:1,
+e:"Sir Isaac Newton proposed the universal law of gravitation."
+},
+
+{
+q:"What is the SI unit of universal gravitational constant?",
+o:["Newton","N m²/kg²","Joule","Pascal"],
+a:1,
+e:"The SI unit of G is N m²/kg²."
+},
+
+{
+q:"What is the approximate value of acceleration due to gravity on Earth?",
+o:["9.8 m/s²","8.9 m/s²","6.7 m/s²","12 m/s²"],
+a:0,
+e:"The average value of g on Earth is approximately 9.8 m/s²."
+},
+
+{
+q:"If the distance between two objects is doubled, gravitational force becomes:",
+o:["Double","Half","One-fourth","Four times"],
+a:2,
+e:"Gravitational force is inversely proportional to the square of distance."
+},
+
+{
+q:"What is the shape of the orbit of planets around the Sun?",
+o:["Square","Elliptical","Straight line","Triangular"],
+a:1,
+e:"According to Kepler, planets move in elliptical orbits."
+},
+
+{
+q:"What is the SI unit of force?",
+o:["Joule","Watt","Newton","Pascal"],
+a:2,
+e:"Force is measured in Newton (N)."
+},
+
+{
+q:"Which force keeps planets in orbit around the Sun?",
+o:["Magnetic force","Frictional force","Gravitational force","Muscular force"],
+a:2,
+e:"The gravitational attraction of the Sun keeps planets in orbit."
+},
+
+{
+q:"What happens to the weight of an object on the Moon?",
+o:["It becomes greater","It becomes smaller","It remains same","It becomes zero"],
+a:1,
+e:"Weight on the Moon is approximately one-sixth of weight on Earth."
+},
+
+{
+q:"What is the formula for weight?",
+o:["W = m/g","W = mg","W = g/m","W = m+g"],
+a:1,
+e:"Weight is calculated using W = mg."
+},
+
+{
+q:"Which scientist formulated the three laws of planetary motion?",
+o:["Newton","Kepler","Einstein","Faraday"],
+a:1,
+e:"Johannes Kepler formulated the three laws of planetary motion."
+}
+
 ]
+
 };
+
+
+// VARIABLES
 
 let currentSubject="";
 let currentChapter="";
@@ -135,113 +279,258 @@ let correct=0;
 let wrong=0;
 let answered=false;
 
+
+// SHOW SECTION
+
 function show(id){
-["home","chapters","quiz","result"].forEach(x=>
-document.getElementById(x).classList.add("hidden"));
+["home","chapters","quiz","result"].forEach(x=>{
+document.getElementById(x).classList.add("hidden");
+});
 document.getElementById(id).classList.remove("hidden");
 }
 
+
+// LOAD SUBJECTS
+
 function loadSubjects(){
+
 const box=document.getElementById("subjects");
+box.innerHTML="";
+
 Object.keys(subjects).forEach(s=>{
+
 let div=document.createElement("div");
 div.className="card";
 div.textContent="📚 "+s;
+
 div.onclick=()=>openSubject(s);
+
 box.appendChild(div);
+
 });
+
 }
+
+
+// OPEN SUBJECT
 
 function openSubject(s){
+
 currentSubject=s;
-document.getElementById("subjectTitle").textContent=s+" - Chapters";
+
+document.getElementById("subjectTitle").textContent=
+s+" - Chapters";
+
 const box=document.getElementById("chapterList");
 box.innerHTML="";
+
 subjects[s].forEach(ch=>{
+
 let div=document.createElement("div");
 div.className="card";
-div.textContent="📖 "+ch;
+
+let count=(questionBank[ch]||[]).length;
+
+div.innerHTML=
+"📖 "+ch+
+"<br><small>"+count+" questions available</small>";
+
 div.onclick=()=>startQuiz(ch);
+
 box.appendChild(div);
+
 });
+
 show("chapters");
+
 }
 
-function startQuiz(ch){
-currentChapter=ch;
-questions=questionBank[ch]||[];
 
-if(questions.length<100){
-alert("This chapter currently has "+questions.length+
-" questions. 100 unique questions are not added yet.");
+// START QUIZ
+
+function startQuiz(ch){
+
+currentChapter=ch;
+
+let available=questionBank[ch]||[];
+
+if(available.length===0){
+alert("Questions for this chapter are not added yet.");
 return;
 }
 
-questions=[...questions].sort(()=>Math.random()-0.5).slice(0,100);
-index=0;correct=0;wrong=0;
+questions=[...available].sort(()=>Math.random()-0.5);
+
+index=0;
+correct=0;
+wrong=0;
+
 show("quiz");
 displayQuestion();
+
 }
 
+
+// DISPLAY QUESTION
+
 function displayQuestion(){
+
 answered=false;
-const q=questions[index];
-document.getElementById("chapterTitle").textContent=currentChapter;
-document.getElementById("progress").textContent="Question "+(index+1)+" / 100";
+
+let q=questions[index];
+
+document.getElementById("chapterTitle").textContent=
+currentChapter;
+
+document.getElementById("progress").textContent=
+"Question "+(index+1)+" / "+questions.length;
+
 document.getElementById("question").textContent=q.q;
+
 document.getElementById("feedback").textContent="";
+
 document.getElementById("next").classList.add("hidden");
 
 const box=document.getElementById("options");
 box.innerHTML="";
+
 q.o.forEach((op,i)=>{
+
 let b=document.createElement("button");
+
 b.className="option";
 b.textContent=String.fromCharCode(65+i)+". "+op;
+
 b.onclick=()=>checkAnswer(i,b);
+
 box.appendChild(b);
+
 });
+
 }
+
+
+// CHECK ANSWER
 
 function checkAnswer(choice,button){
+
 if(answered)return;
+
 answered=true;
+
 let q=questions[index];
+
 let buttons=document.querySelectorAll(".option");
+
 buttons.forEach((b,i)=>{
+
 b.disabled=true;
-if(i===q.a)b.classList.add("correct");
+
+if(i===q.a){
+b.classList.add("correct");
+}
+
 });
+
 if(choice===q.a){
+
 correct++;
-document.getElementById("feedback").textContent="Correct! ✓ "+q.e;
+
+document.getElementById("feedback").textContent=
+"✓ Correct! "+q.e;
+
 }else{
+
 wrong++;
+
 button.classList.add("wrong");
-document.getElementById("feedback").textContent="Incorrect. "+q.e;
+
+document.getElementById("feedback").textContent=
+"✗ Incorrect. "+q.e;
+
 }
+
 document.getElementById("next").classList.remove("hidden");
+
 }
+
+
+// NEXT QUESTION
 
 function nextQuestion(){
+
 index++;
-if(index===100){showResult();}
-else{displayQuestion();}
+
+if(index>=questions.length){
+showResult();
+}else{
+displayQuestion();
 }
+
+}
+
+
+// RESULT
 
 function showResult(){
+
 show("result");
-document.getElementById("score").textContent=correct+" / 100";
-document.getElementById("percentage").textContent="Percentage: "+correct+"%";
-document.getElementById("details").textContent=
-"Correct: "+correct+" | Wrong: "+wrong;
+
+let total=questions.length;
+
+let percentage=Math.round((correct/total)*100);
+
+document.getElementById("score").textContent=
+correct+" / "+total;
+
+document.getElementById("percentage").textContent=
+percentage+"%";
+
+document.getElementById("correctCount").textContent=
+"Correct: "+correct;
+
+document.getElementById("wrongCount").textContent=
+"Wrong: "+wrong;
+
+let message="Keep practising!";
+
+if(percentage>=90){
+message="Excellent! Outstanding performance! 🏆";
+}else if(percentage>=75){
+message="Very good! Keep improving!";
+}else if(percentage>=50){
+message="Good effort! More practice will help.";
 }
 
-function goHome(){show("home");}
-function goChapters(){openSubject(currentSubject);}
+document.getElementById("resultMessage").textContent=message;
+
+}
+
+
+// RESTART
+
+function restartQuiz(){
+startQuiz(currentChapter);
+}
+
+
+// NAVIGATION
+
+function goHome(){
+show("home");
+}
+
+function goChapters(){
+openSubject(currentSubject);
+}
+
+
+// INITIALIZE
 
 loadSubjects();
+
 </script>
 </body>
 </html>
+
 
