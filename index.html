@@ -5,335 +5,243 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>10th AI Study Quiz</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #080d1b;
-  color: white;
-}
-header {
-  background: #111b35;
-  padding: 22px;
-  text-align: center;
-  border-bottom: 2px solid #168bff;
-}
-header h1 {
-  color: #36a5ff;
-  margin: 0;
-}
-header p {
-  color: #b8c9df;
-}
-.container {
-  max-width: 650px;
-  margin: 25px auto;
-  padding: 18px;
-}
-.card {
-  background: #131e36;
-  border: 1px solid #263b60;
-  border-radius: 15px;
-  padding: 22px;
-  margin-bottom: 18px;
-}
-h2 {
-  color: #48aaff;
-}
-select, button {
-  width: 100%;
-  padding: 13px;
-  border-radius: 9px;
-  border: none;
-  margin-top: 12px;
-  font-size: 16px;
-}
-select {
-  background: #253654;
-  color: white;
-}
-button {
-  background: #087cff;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-button:hover {
-  background: #005ac4;
-}
-.option {
-  display: block;
-  background: #253654;
-  border: 1px solid #40577c;
-  color: white;
-  padding: 14px;
-  margin: 10px 0;
-  border-radius: 9px;
-  cursor: pointer;
-  text-align: left;
-}
-.option:disabled {
-  opacity: 0.85;
-  cursor: default;
-}
-#feedback {
-  line-height: 1.6;
-  margin-top: 15px;
-}
-#quiz, #result {
-  display: none;
-}
-.small {
-  color: #a9bad2;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:white;font-family:Arial}
+header{background:#19243a;padding:20px;text-align:center}
+header h1{color:#55c8ff}
+main{padding:16px;max-width:850px;margin:auto}
+h2{color:#55c8ff}
+.card{background:#202c42;padding:17px;margin:12px 0;border-radius:12px;cursor:pointer;border:1px solid #35445e}
+button{background:#168bd0;color:white;border:0;padding:13px 18px;border-radius:9px;margin:6px;cursor:pointer;font-size:15px}
+.option{display:block;width:100%;text-align:left;background:#293952;margin:10px 0}
+.option:disabled{opacity:1}
+.correct{background:#167b50}
+.wrong{background:#a83242}
+.hidden{display:none}
 </style>
 </head>
-
 <body>
-
 <header>
-  <h1>🚀 10th AI Study Quiz</h1>
-  <p>Smart Learning • Practice • Improve</p>
+<h1>🎓 10th AI Study Quiz</h1>
+<p>Learn • Practice • Achieve 90+</p>
 </header>
+<main>
 
-<div class="container">
+<section id="home">
+<h2>Select Subject</h2>
+<div id="subjects"></div>
+</section>
 
-<div class="card" id="home">
-  <h2>Welcome Student!</h2>
-  <p>Select your subject and start learning.</p>
+<section id="chapters" class="hidden">
+<button onclick="goHome()">← Subjects</button>
+<h2 id="subjectTitle"></h2>
+<div id="chapterList"></div>
+</section>
 
-  <select id="subject">
-    <option value="Science">Science</option>
-    <option value="Maths">Mathematics</option>
-    <option value="English">English</option>
-  </select>
+<section id="quiz" class="hidden">
+<button onclick="goChapters()">← Chapters</button>
+<h2 id="chapterTitle"></h2>
+<p id="progress"></p>
+<h3 id="question"></h3>
+<div id="options"></div>
+<p id="feedback"></p>
+<button id="next" class="hidden" onclick="nextQuestion()">Next Question →</button>
+</section>
 
-  <button onclick="startQuiz()">Start Quiz</button>
-  <p class="small">Class 10 | Multiple Choice Questions</p>
-</div>
+<section id="result" class="hidden">
+<h2>🏆 Your Final Result</h2>
+<h1 id="score"></h1>
+<p id="percentage"></p>
+<p id="details"></p>
+<button onclick="goHome()">Back to Subjects</button>
+</section>
 
-<div class="card" id="quiz">
-  <p id="progress" class="small"></p>
-  <h2 id="question"></h2>
-  <div id="options"></div>
-  <div id="feedback"></div>
-  <button id="next" onclick="nextQuestion()" style="display:none">
-    Next Question →
-  </button>
-</div>
-
-<div class="card" id="result">
-  <h2>🎉 Quiz Completed!</h2>
-  <h1 id="score"></h1>
-  <p id="analysis"></p>
-  <button onclick="location.reload()">Try Again</button>
-</div>
-
-</div>
+</main>
 
 <script>
-
-const questions = {
-
-Science: [
-{
-q: "What is the SI unit of force?",
-o: ["Joule", "Newton", "Watt", "Pascal"],
-a: 1,
-e: "Newton is the SI unit of force."
-},
-{
-q: "Which planet is known as the Red Planet?",
-o: ["Earth", "Venus", "Mars", "Jupiter"],
-a: 2,
-e: "Mars is called the Red Planet."
-},
-{
-q: "What is the chemical formula of water?",
-o: ["CO2", "H2O", "O2", "NaCl"],
-a: 1,
-e: "Water contains two hydrogen atoms and one oxygen atom."
-},
-{
-q: "Which gas is necessary for respiration?",
-o: ["Nitrogen", "Oxygen", "Carbon dioxide", "Hydrogen"],
-a: 1,
-e: "Oxygen is required for aerobic respiration."
-},
-{
-q: "What is the basic unit of life?",
-o: ["Tissue", "Organ", "Cell", "Atom"],
-a: 2,
-e: "The cell is the basic structural and functional unit of life."
-}
+const subjects = {
+"Science 1":[
+"Gravitation","Periodic Classification of Elements",
+"Chemical Reactions and Equations","Effects of Electric Current",
+"Heat","Refraction of Light","Lenses",
+"Metallurgy","Carbon Compounds","Space Missions"
 ],
-
-Maths: [
-{
-q: "What is the square of 12?",
-o: ["124", "144", "122", "154"],
-a: 1,
-e: "12 × 12 = 144."
-},
-{
-q: "What is the value of π approximately?",
-o: ["2.14", "3.14", "4.14", "1.14"],
-a: 1,
-e: "The approximate value of pi is 3.14."
-},
-{
-q: "What is the sum of angles in a triangle?",
-o: ["90°", "180°", "270°", "360°"],
-a: 1,
-e: "The sum of the interior angles of a triangle is 180°."
-},
-{
-q: "What is 15 × 4?",
-o: ["45", "50", "60", "65"],
-a: 2,
-e: "15 × 4 = 60."
-},
-{
-q: "What is the square root of 81?",
-o: ["7", "8", "9", "10"],
-a: 2,
-e: "9 × 9 = 81."
-}
+"Science 2":[
+"Life Processes in Living Organisms Part 1",
+"Life Processes in Living Organisms Part 2",
+"Environmental Management","Towards Green Energy",
+"Animal Classification","Introduction to Microbiology",
+"Cell Biology and Biotechnology","Social Health",
+"Disaster Management"
 ],
-
-English: [
-{
-q: "Choose the correct article: ___ apple.",
-o: ["A", "An", "The", "No article"],
-a: 1,
-e: "An is used before a vowel sound."
-},
-{
-q: "What is the past tense of Go?",
-o: ["Goed", "Going", "Went", "Gone"],
-a: 2,
-e: "Went is the simple past tense of Go."
-},
-{
-q: "Choose the correct spelling.",
-o: ["Beautifull", "Beautiful", "Beutiful", "Beautifal"],
-a: 1,
-e: "The correct spelling is Beautiful."
-},
-{
-q: "What is the plural of Child?",
-o: ["Childs", "Childes", "Children", "Childrens"],
-a: 2,
-e: "The plural form of Child is Children."
-},
-{
-q: "Choose the opposite of Happy.",
-o: ["Glad", "Sad", "Joyful", "Cheerful"],
-a: 1,
-e: "Sad is the opposite of Happy."
-}
+"Maths 1":[
+"Linear Equations in Two Variables","Quadratic Equations",
+"Arithmetic Progression","Financial Planning",
+"Probability","Statistics"
+],
+"Maths 2":[
+"Similarity","Pythagoras Theorem","Circle",
+"Geometric Constructions","Co-ordinate Geometry",
+"Trigonometry","Mensuration"
+],
+"English":[
+"Prose","Poetry","Reading Skills","Grammar","Writing Skills"
+],
+"Marathi":[
+"गद्य","पद्य","स्थूलवाचन","भाषाभ्यास","लेखन कौशल्य"
+],
+"Hindi":[
+"गद्य","पद्य","पूरक पठन","व्याकरण","लेखन कौशल"
+],
+"History":[
+"इतिहासलेखन : पाश्चात्त्य परंपरा",
+"इतिहासलेखन : भारतीय परंपरा",
+"उपयोजित इतिहास","भारतीय कलांचा इतिहास",
+"प्रसारमाध्यमे आणि इतिहास",
+"मनोरंजनाची माध्यमे आणि इतिहास",
+"खेळ आणि इतिहास","पर्यटन आणि इतिहास",
+"ऐतिहासिक ठेव्यांचे जतन"
+],
+"Geography":[
+"क्षेत्रभेट","स्थान-विस्तार व विस्तार",
+"भौगोलिक विभाग","हवामान",
+"नैसर्गिक वनस्पती व प्राणी","लोकसंख्या",
+"मानवी वस्ती","अर्थव्यवस्था व व्यवसाय",
+"पर्यटन, वाहतूक व संदेशवहन"
 ]
-
 };
 
-let current = 0;
-let score = 0;
-let selectedQuestions = [];
+const questionBank = {
+"Gravitation":[
+{q:"What is the SI unit of universal gravitational constant?",
+o:["Newton","N m²/kg²","Joule","Pascal"],a:1,e:"The SI unit of G is N m²/kg²."},
+{q:"The value of acceleration due to gravity on Earth is approximately:",
+o:["9.8 m/s²","8.9 m/s²","10.8 m/s²","6.7 m/s²"],a:0,e:"The average value of g is 9.8 m/s²."},
+{q:"Who proposed the universal law of gravitation?",
+o:["Einstein","Newton","Galileo","Kepler"],a:1,e:"Sir Isaac Newton proposed the law."},
+{q:"If distance between two objects is doubled, gravitational force becomes:",
+o:["Double","Half","One-fourth","Four times"],a:2,e:"Force is inversely proportional to the square of distance."},
+{q:"What is the shape of the orbit of planets around the Sun?",
+o:["Circular only","Elliptical","Square","Straight line"],a:1,e:"Planets move in elliptical orbits."}
+]
+};
 
-function startQuiz() {
-  const subject = document.getElementById("subject").value;
-  selectedQuestions = questions[subject];
+let currentSubject="";
+let currentChapter="";
+let questions=[];
+let index=0;
+let correct=0;
+let wrong=0;
+let answered=false;
 
-  current = 0;
-  score = 0;
-
-  document.getElementById("home").style.display = "none";
-  document.getElementById("quiz").style.display = "block";
-
-  showQuestion();
+function show(id){
+["home","chapters","quiz","result"].forEach(x=>
+document.getElementById(x).classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
 }
 
-function showQuestion() {
-  const q = selectedQuestions[current];
-
-  document.getElementById("progress").innerText =
-    "Question " + (current + 1) + " / " + selectedQuestions.length;
-
-  document.getElementById("question").innerText = q.q;
-  document.getElementById("feedback").innerText = "";
-  document.getElementById("next").style.display = "none";
-
-  const options = document.getElementById("options");
-  options.innerHTML = "";
-
-  q.o.forEach((option, index) => {
-    const btn = document.createElement("button");
-    btn.className = "option";
-    btn.innerText = option;
-    btn.onclick = () => checkAnswer(index);
-    options.appendChild(btn);
-  });
+function loadSubjects(){
+const box=document.getElementById("subjects");
+Object.keys(subjects).forEach(s=>{
+let div=document.createElement("div");
+div.className="card";
+div.textContent="📚 "+s;
+div.onclick=()=>openSubject(s);
+box.appendChild(div);
+});
 }
 
-function checkAnswer(index) {
-  const q = selectedQuestions[current];
-  const buttons = document.querySelectorAll(".option");
-
-  buttons.forEach(btn => btn.disabled = true);
-
-  if (index === q.a) {
-    score++;
-    document.getElementById("feedback").innerText =
-      "✅ Correct Answer! " + q.e;
-  } else {
-    document.getElementById("feedback").innerText =
-      "❌ Incorrect! Correct answer: " + q.o[q.a] + ". " + q.e;
-  }
-
-  document.getElementById("next").style.display = "block";
+function openSubject(s){
+currentSubject=s;
+document.getElementById("subjectTitle").textContent=s+" - Chapters";
+const box=document.getElementById("chapterList");
+box.innerHTML="";
+subjects[s].forEach(ch=>{
+let div=document.createElement("div");
+div.className="card";
+div.textContent="📖 "+ch;
+div.onclick=()=>startQuiz(ch);
+box.appendChild(div);
+});
+show("chapters");
 }
 
-function nextQuestion() {
-  current++;
+function startQuiz(ch){
+currentChapter=ch;
+questions=questionBank[ch]||[];
 
-  if (current < selectedQuestions.length) {
-    showQuestion();
-  } else {
-    showResult();
-  }
+if(questions.length<100){
+alert("This chapter currently has "+questions.length+
+" questions. 100 unique questions are not added yet.");
+return;
 }
 
-function showResult() {
-  document.getElementById("quiz").style.display = "none";
-  document.getElementById("result").style.display = "block";
-
-  const total = selectedQuestions.length;
-  const percentage = (score / total) * 100;
-
-  document.getElementById("score").innerText =
-    score + " / " + total + " (" + percentage + "%)";
-
-  let message;
-
-  if (percentage === 100) {
-    message = "Excellent! Perfect score!";
-  } else if (percentage >= 60) {
-    message = "Very good! Keep practising.";
-  } else if (percentage >= 40) {
-    message = "Good effort! Revise and try again.";
-  } else {
-    message = "Keep learning. Practice makes progress!";
-  }
-
-  document.getElementById("analysis").innerText =
-    "Your Performance: " + message;
+questions=[...questions].sort(()=>Math.random()-0.5).slice(0,100);
+index=0;correct=0;wrong=0;
+show("quiz");
+displayQuestion();
 }
 
+function displayQuestion(){
+answered=false;
+const q=questions[index];
+document.getElementById("chapterTitle").textContent=currentChapter;
+document.getElementById("progress").textContent="Question "+(index+1)+" / 100";
+document.getElementById("question").textContent=q.q;
+document.getElementById("feedback").textContent="";
+document.getElementById("next").classList.add("hidden");
+
+const box=document.getElementById("options");
+box.innerHTML="";
+q.o.forEach((op,i)=>{
+let b=document.createElement("button");
+b.className="option";
+b.textContent=String.fromCharCode(65+i)+". "+op;
+b.onclick=()=>checkAnswer(i,b);
+box.appendChild(b);
+});
+}
+
+function checkAnswer(choice,button){
+if(answered)return;
+answered=true;
+let q=questions[index];
+let buttons=document.querySelectorAll(".option");
+buttons.forEach((b,i)=>{
+b.disabled=true;
+if(i===q.a)b.classList.add("correct");
+});
+if(choice===q.a){
+correct++;
+document.getElementById("feedback").textContent="Correct! ✓ "+q.e;
+}else{
+wrong++;
+button.classList.add("wrong");
+document.getElementById("feedback").textContent="Incorrect. "+q.e;
+}
+document.getElementById("next").classList.remove("hidden");
+}
+
+function nextQuestion(){
+index++;
+if(index===100){showResult();}
+else{displayQuestion();}
+}
+
+function showResult(){
+show("result");
+document.getElementById("score").textContent=correct+" / 100";
+document.getElementById("percentage").textContent="Percentage: "+correct+"%";
+document.getElementById("details").textContent=
+"Correct: "+correct+" | Wrong: "+wrong;
+}
+
+function goHome(){show("home");}
+function goChapters(){openSubject(currentSubject);}
+
+loadSubjects();
 </script>
-
 </body>
 </html>
+
