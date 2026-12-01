@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10th AI Study Quiz</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101522;
+  color: white;
+}
+header {
+  background: #19243b;
+  padding: 22px;
+  text-align: center;
+}
+header h1 {
+  color: #55c7ff;
+}
+.container {
+  padding: 18px;
+  max-width: 750px;
+  margin: auto;
+}
+.card {
+  background: #202b40;
+  padding: 18px;
+  margin: 12px 0;
+  border-radius: 12px;
+  cursor: pointer;
+  border: 1px solid #35445e;
+}
+.card:hover {
+  background: #293b58;
+}
+button {
+  background: #168bd1;
+  color: white;
+  border: none;
+  padding: 13px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 5px 0;
+  width: 100%;
+  font-size: 16px;
+}
+button:hover {
+  background: #0871b2;
+}
+.option {
+  background: #303d55;
+}
+.option:disabled {
+  opacity: 1;
+}
+.hidden {
+  display: none;
+}
+#question {
+  font-size: 20px;
+  line-height: 1.5;
+}
+.back {
+  background: #475569;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🎓 10th AI Study Quiz</h1>
+<p>Learn • Practice • Improve</p>
+</header>
+
+<div class="container">
+
+<section id="home">
+<h2>Choose Your Subject</h2>
+<div id="subjects"></div>
+</section>
+
+<section id="chapters" class="hidden">
+<button class="back" onclick="goHome()">⬅ Back</button>
+<h2 id="subjectTitle"></h2>
+<div id="chapterList"></div>
+</section>
+
+<section id="quiz" class="hidden">
+<button class="back" onclick="goChapters()">⬅ Chapters</button>
+<h2 id="chapterTitle"></h2>
+<p id="progress"></p>
+<h3 id="question"></h3>
+<div id="options"></div>
+<p id="feedback"></p>
+<button id="next" class="hidden" onclick="nextQuestion()">Next Question ➜</button>
+</section>
+
+<section id="result" class="hidden">
+<h2>🎉 Quiz Completed!</h2>
+<h1 id="score"></h1>
+<p id="message"></p>
+<button onclick="goHome()">Back to Subjects</button>
+</section>
+
+</div>
+
+<script>
+
+// SUBJECTS AND CHAPTERS
+const subjects = {
+ "Science 1": [
+ "Gravitation",
+ "Periodic Classification of Elements",
+ "Chemical Reactions and Equations",
+ "Effects of Electric Current",
+ "Heat",
+ "Refraction of Light",
+ "Lenses"
+ ],
+ "Science 2": [
+ "Heredity and Evolution",
+ "Life Processes in Living Organisms",
+ "Environmental Management",
+ "Towards Green Energy",
+ "Animal Classification",
+ "Introduction to Biotechnology",
+ "Social Health"
+ ],
+ "Mathematics 1": [
+ "Linear Equations in Two Variables",
+ "Quadratic Equations",
+ "Arithmetic Progression",
+ "Financial Planning",
+ "Probability"
+ ],
+ "Mathematics 2": [
+ "Similarity",
+ "Pythagoras Theorem",
+ "Circle",
+ "Geometric Constructions",
+ "Coordinate Geometry",
+ "Trigonometry",
+ "Mensuration"
+ ],
+ "History": [
+ "Historiography: Development in the West",
+ "Historiography: Indian Tradition",
+ "Applied History",
+ "History of Indian Arts",
+ "Mass Media and History"
+ ],
+ "Geography": [
+ "Field Visit",
+ "Location and Extent",
+ "Physiography and Drainage",
+ "Climate",
+ "Natural Vegetation and Wildlife",
+ "Population",
+ "Human Settlements"
+ ],
+ "English": [
+ "Prose",
+ "Poetry",
+ "Grammar",
+ "Writing Skills"
+ ],
+ "Marathi": [
+ "गद्य",
+ "पद्य",
+ "व्याकरण",
+ "लेखन कौशल्य"
+ ],
+ "Hindi": [
+ "गद्य",
+ "पद्य",
+ "व्याकरण",
+ "लेखन कौशल"
+ ]
+};
+
+// SAMPLE QUESTIONS
+// प्रत्येक chapter साठी पुढे 100 प्रश्न भरता येतील.
+const questionBank = {
+ "Gravitation": [
+ {
+  q: "What is the SI unit of force?",
+  options: ["Joule", "Newton", "Watt", "Pascal"],
+  answer: 1
+ },
+ {
+  q: "Who proposed the universal law of gravitation?",
+  options: ["Newton", "Einstein", "Galileo", "Kepler"],
+  answer: 0
+ },
+ {
+  q: "What is the approximate value of acceleration due to gravity on Earth?",
+  options: ["5.8 m/s²", "9.8 m/s²", "15 m/s²", "20 m/s²"],
+  answer: 1
+ }
+ ]
+};
+
+let selectedSubject = "";
+let selectedChapter = "";
+let questions = [];
+let current = 0;
+let marks = 0;
+let answered = false;
+
+function show(id) {
+ ["home","chapters","quiz","result"].forEach(x =>
+ document.getElementById(x).classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+
+function loadSubjects() {
+ const box = document.getElementById("subjects");
+ box.innerHTML = "";
+ Object.keys(subjects).forEach(subject => {
+  const div = document.createElement("div");
+  div.className = "card";
+  div.textContent = "📚 " + subject;
+  div.onclick = () => openSubject(subject);
+  box.appendChild(div);
+ });
+}
+
+function openSubject(subject) {
+ selectedSubject = subject;
+ document.getElementById("subjectTitle").textContent = subject + " Chapters";
+ const box = document.getElementById("chapterList");
+ box.innerHTML = "";
+ subjects[subject].forEach((chapter,i) => {
+  const div = document.createElement("div");
+  div.className = "card";
+  div.textContent = "📖 Chapter " + (i+1) + ": " + chapter;
+  div.onclick = () => startQuiz(chapter);
+  box.appendChild(div);
+ });
+ show("chapters");
+}
+
+function startQuiz(chapter) {
+ selectedChapter = chapter;
+ questions = questionBank[chapter] || [];
+ current = 0;
+ marks = 0;
+
+ if (questions.length === 0) {
+  alert("Questions for this chapter will be added soon!");
+  return;
+ }
+
+ document.getElementById("chapterTitle").textContent = chapter;
+ show("quiz");
+ displayQuestion();
+}
+
+function displayQuestion() {
+ answered = false;
+ const q = questions[current];
+
+ document.getElementById("progress").textContent =
+ "Question " + (current+1) + " / " + questions.length;
+
+ document.getElementById("question").textContent = q.q;
+ document.getElementById("feedback").textContent = "";
+ document.getElementById("next").classList.add("hidden");
+
+ const box = document.getElementById("options");
+ box.innerHTML = "";
+
+ q.options.forEach((option,i) => {
+  const btn = document.createElement("button");
+  btn.className = "option";
+  btn.textContent = String.fromCharCode(65+i) + ". " + option;
+  btn.onclick = () => checkAnswer(i,btn);
+  box.appendChild(btn);
+ });
+}
+
+function checkAnswer(index,button) {
+ if (answered) return;
+ answered = true;
+
+ const correct = questions[current].answer;
+ const buttons = document.querySelectorAll(".option");
+
+ buttons.forEach((btn,i) => {
+  btn.disabled = true;
+  if (i === correct) btn.style.background = "#16834b";
+ });
+
+ if (index === correct) {
+  marks++;
+  document.getElementById("feedback").textContent = "✅ Correct Answer!";
+ } else {
+  document.getElementById("feedback").textContent = "❌ Correct answer: " + questions[current].options[correct];
+ }
+
+ document.getElementById("next").classList.remove("hidden");
+ document.getElementById("next").textContent =
+ current === questions.length-1 ? "See Result" : "Next Question ➜";
+}
+
+function nextQuestion() {
+ current++;
+ if (current < questions.length) {
+  displayQuestion();
+ } else {
+  document.getElementById("score").textContent =
+  marks + " / " + questions.length;
+  document.getElementById("message").textContent =
+  "Your Score: " + Math.round(marks/questions.length*100) + "%";
+  show("result");
+ }
+}
+
+function goHome() {
+ show("home");
+}
+
+function goChapters() {
+ openSubject(selectedSubject);
+}
+
+loadSubjects();
+
+</script>
+</body>
+</html>
