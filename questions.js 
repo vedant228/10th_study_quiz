@@ -1,0 +1,30 @@
+
+window.QUESTION_BANK = {
+  marathi: {},
+  hindi: {},
+  english: {},
+  math1: {},
+  math2: {},
+  science1: {
+    "Gravitation": [
+      {
+        q: "Who proposed the universal law of gravitation?",
+        options: ["Einstein", "Newton", "Galileo", "Faraday"],
+        answer: 1
+      },
+      {
+        q: "What is the SI unit of force?",
+        options: ["Joule", "Newton", "Watt", "Pascal"],
+        answer: 1
+      },
+      {
+        q: "What is the approximate value of g on Earth?",
+        options: ["9.8 m/s²", "8.9 m/s²", "6.7 m/s²", "12 m/s²"],
+        answer: 0
+      }
+    ]
+  },
+  science2: {},
+  history: {},
+  geography: {}
+};
