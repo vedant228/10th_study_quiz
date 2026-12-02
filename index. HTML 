@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10th Study Quiz</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:15px;background:#101827;color:white;font-family:Arial}
+h1{text-align:center;color:#42d5ff}
+.card{background:#202e45;padding:16px;border-radius:14px;margin:12px 0}
+select,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:8px;font-size:16px}
+select{background:white;color:black}
+button{background:#087fc5;color:white;font-weight:bold}
+.option{text-align:left;background:#34445e}
+.correct{background:green}
+.wrong{background:#a83232}
+.hide{display:none}
+.small{color:#cbd5e1;font-size:13px}
+</style>
+</head>
+<body>
+
+<h1>🎓 10th Board Quiz</h1>
+<p style="text-align:center">Maharashtra State Board</p>
+
+<div class="card" id="setup">
+<label>Subject निवडा</label>
+<select id="subject"></select>
+
+<label>Chapter निवडा</label>
+<select id="chapter"></select>
+
+<p id="info" class="small"></p>
+<button onclick="start()">Start Quiz</button>
+</div>
+
+<div class="card hide" id="quiz">
+<p id="progress"></p>
+<h3 id="question"></h3>
+<div id="options"></div>
+<p id="feedback"></p>
+<button id="next" disabled onclick="nextQuestion()">Next Question</button>
+<button onclick="back()">Back</button>
+</div>
+
+<div class="card hide" id="result">
+<h2>Quiz Completed!</h2>
+<h3 id="score"></h3>
+<button onclick="start()">Try Again</button>
+<button onclick="back()">Home</button>
+</div>
+
+<script>
+const chapters={
+"Marathi":["पाठ 1","पाठ 2","पाठ 3","पाठ 4","पाठ 5","पाठ 6","पाठ 7","पाठ 8","पाठ 9","पाठ 10"],
+"Hindi":["पाठ 1","पाठ 2","पाठ 3","पाठ 4","पाठ 5","पाठ 6","पाठ 7","पाठ 8","पाठ 9","पाठ 10"],
+"English":["1.1","1.2","1.3","1.4","2.1","2.2","2.3","2.4","3.1","3.2","4.1","4.2"],
+"Science 1":["Gravitation","Periodic Classification of Elements","Chemical Reactions and Equations","Effects of Electric Current","Heat","Refraction of Light","Lenses","Metallurgy","Carbon Compounds","Space Missions"],
+"Science 2":["Heredity and Evolution","Life Processes Part 1","Life Processes Part 2","Environmental Management","Towards Green Energy","Animal Classification","Introduction to Microbiology","Cell Biology and Biotechnology","Social Health","Disaster Management"],
+"Maths 1":["Linear Equations","Quadratic Equations","Arithmetic Progression","Financial Planning","Probability","Statistics"],
+"Maths 2":["Similarity","Pythagoras Theorem","Circle","Geometric Constructions","Co-ordinate Geometry","Trigonometry","Mensuration"],
+"History":["Historiography: Development in the West","Indian Tradition","Applied History","History of Indian Arts","Mass Media and History","Entertainment and History","Sports and History","Tourism and History","Heritage Management"],
+"Geography":["Field Visit","Location and Extent","Physiography and Drainage","Climate","Natural Vegetation and Wildlife","Population","Human Settlements","Economy and Occupations","Tourism, Transport and Communication"]
+};
+
+const questions={
+"Science 1":{
+"Gravitation":[
+{q:"गुरुत्वाकर्षणाचा सार्वत्रिक नियम कोणी मांडला?",o:["न्यूटन","आइन्स्टाईन","गॅलिलिओ","केप्लर"],a:0},
+{q:"पृथ्वीवरील g चे मूल्य किती?",o:["9.8 m/s²","98 m/s²","0.98 m/s²","शून्य"],a:0},
+{q:"वस्तूचे वजन कशावर अवलंबून असते?",o:["वस्तुमान व गुरुत्वीय त्वरण","रंग","आकार","घनफळ"],a:0},
+{q:"वस्तुमानाचे SI एकक कोणते?",o:["किलोग्रॅम","न्यूटन","मीटर","जूल"],a:0},
+{q:"वजनाचे SI एकक कोणते?",o:["न्यूटन","किलोग्रॅम","मीटर","सेकंद"],a:0},
+{q:"चंद्रावरील गुरुत्वीय त्वरण पृथ्वीच्या तुलनेत किती?",o:["1/6","6 पट","समान","2 पट"],a:0},
+{q:"गुरुत्वाकर्षण बल कोणत्या प्रकारचे आहे?",o:["आकर्षण बल","प्रतिकर्षण बल","घर्षण बल","चुंबकीय बल"],a:0},
+{q:"मुक्त पतनात मुख्यतः कोणते बल कार्य करते?",o:["गुरुत्वाकर्षण","घर्षण","विद्युत","स्प्रिंग"],a:0},
+{q:"गुरुत्वीय स्थिरांकाचे चिन्ह कोणते?",o:["G","g","W","M"],a:0},
+{q:"वजन मोजण्यासाठी कोणते उपकरण वापरतात?",o:["स्प्रिंग बॅलन्स","मीटरपट्टी","स्टॉपवॉच","थर्मामीटर"],a:0}
+]
+}
+};
+
+const subject=document.getElementById("subject");
+const chapter=document.getElementById("chapter");
+
+Object.keys(chapters).forEach(s=>{
+subject.add(new Option(s,s));
+});
+
+function loadChapters(){
+chapter.innerHTML="";
+chapters[subject.value].forEach(c=>{
+chapter.add(new Option(c,c));
+});
+showInfo();
+}
+
+function showInfo(){
+let q=questions[subject.value]?.[chapter.value]||[];
+document.getElementById("info").textContent=
+q.length+" प्रश्न उपलब्ध आहेत. इतर Chapters चे प्रश्न अजून जोडायचे आहेत.";
+}
+
+subject.onchange=loadChapters;
+chapter.onchange=showInfo;
+loadChapters();
+
+let list=[],index=0,marks=0,locked=false;
+
+function start(){
+list=(questions[subject.value]?.[chapter.value]||[]).slice(0,100);
+
+if(!list.length){
+alert("या Chapter चे प्रश्न अजून जोडलेले नाहीत.");
+return;
+}
+
+index=0;
+marks=0;
+document.getElementById("setup").classList.add("hide");
+document.getElementById("result").classList.add("hide");
+document.getElementById("quiz").classList.remove("hide");
+showQuestion();
+}
+
+function showQuestion(){
+locked=false;
+let q=list[index];
+
+document.getElementById("progress").textContent=
+"Question "+(index+1)+" / "+list.length+" | Score: "+marks;
+
+document.getElementById("question").textContent=q.q;
+document.getElementById("feedback").textContent="";
+
+let area=document.getElementById("options");
+area.innerHTML="";
+
+q.o.forEach((option,i)=>{
+let b=document.createElement("button");
+b.className="option";
+b.textContent=String.fromCharCode(65+i)+". "+option;
+b.onclick=()=>answer(i);
+area.appendChild(b);
+});
+
+document.getElementById("next").disabled=true;
+}
+
+function answer(choice){
+if(locked)return;
+locked=true;
+
+let q=list[index];
+let buttons=document.querySelectorAll(".option");
+
+buttons.forEach((b,i)=>{
+b.disabled=true;
+if(i===q.a)b.classList.add("correct");
+if(i===choice && choice!==q.a)b.classList.add("wrong");
+});
+
+if(choice===q.a){
+marks++;
+document.getElementById("feedback").textContent="बरोबर उत्तर! ✅";
+}else{
+document.getElementById("feedback").textContent=
+"योग्य उत्तर: "+q.o[q.a];
+}
+
+document.getElementById("next").disabled=false;
+}
+
+function nextQuestion(){
+index++;
+if(index<list.length){
+showQuestion();
+}else{
+document.getElementById("quiz").classList.add("hide");
+document.getElementById("result").classList.remove("hide");
+document.getElementById("score").textContent=
+"तुझे गुण: "+marks+" / "+list.length;
+}
+}
+
+function back(){
+document.getElementById("quiz").classList.add("hide");
+document.getElementById("result").classList.add("hide");
+document.getElementById("setup").classList.remove("hide");
+}
+</script>
+</body>
+</html>
