@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10th AI Study Quiz</title>
+<style>
+:root{--bg:#0b1220;--panel:#152238;--panel2:#1c2e49;--text:#eef5ff;--muted:#a9bad1;--accent:#54c8ff;--good:#25c28a;--bad:#ff6878}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#08101d,#12223a);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+header{padding:22px 16px;text-align:center;background:#101d31;border-bottom:1px solid #29405f}
+header h1{margin:0;font-size:clamp(24px,5vw,34px);color:var(--accent)}header p{margin:8px 0 0;color:var(--muted)}
+main{max-width:1000px;margin:auto;padding:20px 14px 45px}.panel{background:var(--panel);border:1px solid #29405f;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 8px 24px #0003}
+h2{margin:0 0 14px;font-size:22px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+button{border:0;border-radius:11px;padding:13px 15px;background:var(--panel2);color:var(--text);font-size:15px;font-weight:600;cursor:pointer;text-align:left}
+button:hover{outline:2px solid var(--accent)}button.primary{background:#087db5;text-align:center}button.secondary{background:#30435f}button:disabled{opacity:.5;cursor:not-allowed}
+.subject{min-height:72px}.subject small{display:block;color:var(--muted);font-weight:400;margin-top:6px}
+.hidden{display:none!important}.topline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.pill{background:#263d5b;color:#bfeaff;border-radius:20px;padding:7px 11px;font-size:13px}
+#question{font-size:20px;line-height:1.5;margin:12px 0 18px}.answers{display:grid;gap:10px}.answers button{border:1px solid #385273;background:#1a2b43}.answers button.correct{background:#125b47;border-color:var(--good)}.answers button.wrong{background:#642d3b;border-color:var(--bad)}
+#feedback{margin-top:14px;padding:12px;border-radius:10px;background:#20344f;line-height:1.5}.progress{height:8px;background:#2b3c54;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:var(--accent);width:0}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:15px}
+@media(max-width:500px){main{padding:12px}.panel{padding:14px}button{font-size:14px}}
+</style>
+</head>
+<body>
+<header><h1>10th AI Study Quiz</h1><p>Maharashtra State Board • Learn, Practice & Improve</p></header>
+<main>
+<section id="home" class="panel">
+ <div class="topline"><h2>Choose Your Subject</h2><span class="pill">Class 10</span></div>
+ <p class="muted">Select a subject, then choose a chapter to start your quiz.</p>
+ <div id="subjects" class="grid"></div>
+</section>
+<section id="chapters" class="panel hidden">
+ <div class="topline"><h2 id="subjectTitle">Chapters</h2><button class="secondary" onclick="goHome()">← Subjects</button></div>
+ <div id="chapterList" class="grid"></div>
+</section>
+<section id="quiz" class="panel hidden">
+ <div class="topline"><span id="quizTitle" class="pill"></span><span id="counter" class="pill"></span></div>
+ <div class="progress"><span id="bar"></span></div>
+ <div id="question"></div><div id="answers" class="answers"></div>
+ <div id="feedback" class="hidden"></div>
+ <div class="topline" style="margin-top:18px"><span id="liveScore" class="muted">Score: 0</span><button id="nextBtn" class="primary" onclick="nextQuestion()" disabled>Next Question →</button></div>
+</section>
+<section id="result" class="panel hidden" style="text-align:center">
+ <h2>Quiz Completed!</h2><div id="resultScore" style="font-size:42px;color:var(--accent);font-weight:bold;margin:18px"></div>
+ <p id="resultText" class="muted"></p>
+ <button class="primary" onclick="backToChapters()">Try Again</button>
+ <button class="secondary" onclick="goHome()" style="margin-left:8px">All Subjects</button>
+</section>
+</main>
+<footer>10th AI Study Quiz • School Project Demo</footer>
+<script>
+const data = [
+ {name:"Marathi",chapters:["गद्य विभाग","पद्य विभाग","व्याकरण"],questions:[
+  [["'आई' या शब्दाचा समानार्थी शब्द कोणता?",["माता","पिता","भाऊ","मित्र"],0,"'माता' हा 'आई' या शब्दाचा समानार्थी शब्द आहे."],["नाम म्हणजे काय?",["कृती दर्शवणारा शब्द","व्यक्ती, वस्तू किंवा स्थळाचे नाव","गुण दर्शवणारा शब्द","जोडणारा शब्द"],1,"व्यक्ती, वस्तू किंवा स्थळाचे नाव सांगणाऱ्या शब्दाला नाम म्हणतात."],["'सुंदर' हा कोणता शब्दप्रकार आहे?",["नाम","सर्वनाम","विशेषण","क्रियापद"],2,"'सुंदर' हा नामाचा गुण सांगतो, म्हणून विशेषण आहे."]],
+  [["कवितेत यमक कशामुळे साधते?",["समान अर्थामुळे","समान ध्वनीमुळे","विरुद्धार्थामुळे","वाक्यामुळे"],1,"ओळींच्या शेवटी समान किंवा जवळचे ध्वनी आल्याने यमक साधते."],["'आनंद'चा विरुद्धार्थी शब्द कोणता?",["हर्ष","उत्साह","दुःख","सुख"],2,"'दुःख' हा 'आनंद'चा विरुद्धार्थी शब्द आहे."],["'जलद'चा समानार्थी शब्द कोणता?",["वेगवान","मंद","शांत","कठीण"],0,"'वेगवान' हा 'जलद'चा समानार्थी शब्द आहे."]],
+  [["'तो शाळेत जातो.' या वाक्यातील क्रियापद कोणते?",["तो","शाळेत","जातो","या"],2,"'जातो' हा कृती दर्शवणारा शब्द आहे."],["वाक्याच्या शेवटी प्रश्नचिन्ह कधी वापरतात?",["विधानात","प्रश्नार्थक वाक्यात","उद्गारात","आज्ञेत"],1,"प्रश्न विचारणाऱ्या वाक्याच्या शेवटी प्रश्नचिन्ह वापरतात."],["'पुस्तके' या शब्दाचे एकवचन कोणते?",["पुस्तक","पुस्तकी","पुस्तकाला","पुस्तकात"],0,"'पुस्तक' हे एकवचन आहे."]]
+ },
+ {name:"Hindi",chapters:["गद्य पाठ","कविता","व्याकरण"],questions:[
+  [["'सूर्य' का पर्यायवाची शब्द कौन-सा है?",["रवि","रात","जल","पवन"],0,"'रवि' सूर्य का पर्यायवाची है."],["संज्ञा किसे कहते हैं?",["काम बताने वाला शब्द","नाम बताने वाला शब्द","गुण बताने वाला शब्द","जोड़ने वाला शब्द"],1,"किसी व्यक्ति, वस्तु, स्थान या भाव के नाम को संज्ञा कहते हैं."],["'दिन' का विलोम क्या है?",["सुबह","शाम","रात","प्रकाश"],2,"'रात' दिन का विलोम है."]],
+  [["कविता में तुकांत शब्द कहाँ आते हैं?",["पंक्तियों के अंत में","केवल शुरुआत में","शीर्षक में","कहीं नहीं"],0,"तुकांत शब्द प्रायः पंक्तियों के अंत में आते हैं."],["'जल' का समानार्थी शब्द है—",["अग्नि","पानी","वायु","आकाश"],1,"'पानी' जल का समानार्थी है."],["कविता की पंक्ति को क्या कहते हैं?",["अनुच्छेद","शीर्षक","चरण","कहानी"],2,"कविता की पंक्ति को चरण या पंक्ति कहते हैं."]],
+  [["'राम पढ़ता है' में क्रिया कौन-सी है?",["राम","पढ़ता है","है राम","कोई नहीं"],1,"'पढ़ता है' क्रिया है."],["प्रश्नवाचक वाक्य के अंत में कौन-सा चिह्न आता है?",["।","!","? ",2],"प्रश्न पूछने वाले वाक्य के अंत में प्रश्नचिह्न आता है."],["'लड़का' का बहुवचन क्या है?",["लड़की","लड़के","लड़कों का","लड़का ही"],1,"'लड़के' इसका बहुवचन है."]]
+ },
+ {name:"English",chapters:["Prose","Poetry","Grammar & Writing Skills"],questions:[
+  [["Choose the correct plural of 'child'.",["childs","children","childes","childrens"],1,"The plural form of child is children."],["Choose the synonym of 'brave'.",["cowardly","fearful","courageous","weak"],2,"Courageous means brave."],["Identify the verb: 'She writes neatly.'",["She","writes","neatly","the"],1,"'Writes' expresses the action, so it is the verb."]],
+  [["A poem is generally divided into groups of lines called:",["paragraphs","stanzas","chapters","scenes"],1,"A group of lines in a poem is called a stanza."],["A comparison using 'like' or 'as' is called:",["metaphor","simile","personification","rhyme"],1,"A simile compares two things using like or as."],["Words with similar ending sounds are called:",["rhyming words","opposites","pronouns","articles"],0,"Rhyming words have similar ending sounds."]],
+  [["Choose the correct article: '___ honest person'.",["A","An","The","No article"],1,"Use 'an' before a vowel sound; honest begins with a silent h."],["Change to past tense: 'They play cricket.'",["They played cricket.","They playing cricket.","They plays cricket.","They play cricket yesterday."],0,"The simple past form of play is played."],["Which is a polite request?",["Give me water.","Water now!","Could you please give me water?","You must water."],2,"'Could you please...' is a polite request."]]
+ },
+ {name:"Science 1",chapters:["Gravitation","Periodic Classification of Elements","Chemical Reactions and Equations"],questions:[
+  [["What is the SI unit of force?",["Joule","Newton","Watt","Pascal"],1,"The SI unit of force is newton (N)."],["The value of acceleration due to gravity near Earth is approximately:",["9.8 m/s²","98 m/s²","0.98 m/s²"," zero"],0,"Near Earth's surface, g is approximately 9.8 m/s²."],["The force that attracts objects towards Earth is:",["friction","magnetic force","gravity","muscular force"],2,"Gravity is the attractive force between masses."]],
+  [["The modern periodic table is arranged by increasing:",["atomic mass","atomic number","density","valency only"],1,"The modern periodic table is arranged by increasing atomic number."],["Elements in the same group generally have the same number of:",["shells","neutrons","valence electrons","isotopes"],2,"Elements in a group have similar valence-electron configurations."],["The horizontal rows in the periodic table are called:",["groups","periods","blocks","families"],1,"Horizontal rows are called periods."]],
+  [["A chemical equation must be balanced to satisfy the law of:",["conservation of mass","gravity","reflection","motion"],0,"Mass is conserved in a chemical reaction."],["A reaction in which two or more substances combine is:",["decomposition","combination","displacement","neutralisation"],1,"A combination reaction forms one product from two or more reactants."],["Rusting of iron is an example of:",["oxidation","distillation","sublimation","freezing"],0,"Rusting involves oxidation of iron in the presence of oxygen and moisture."]]
+ ]},
+ {name:"Science 2",chapters:["Life Processes in Living Organisms Part 1","Life Processes in Living Organisms Part 2","Environmental Management"],questions:[
+  [["Which cell organelle is called the powerhouse of the cell?",["Nucleus","Mitochondrion","Ribosome","Vacuole"],1,"Mitochondria release usable energy during cellular respiration."],["The basic structural and functional unit of life is:",["tissue","organ","cell","organ system"],2,"The cell is the basic unit of life."],["Photosynthesis mainly occurs in:",["chloroplast","mitochondrion","nucleus","cell wall"],0,"Chloroplasts contain chlorophyll for photosynthesis."]],
+  [["Which process releases energy from food?",["Respiration","Transpiration","Pollination","Excretion"],0,"Respiration releases energy from food."],["The functional unit of kidney is:",["neuron","nephron","alveolus","villus"],1,"The nephron filters blood and forms urine."],["Which blood cells help in clotting?",["RBC","WBC","Platelets","Plasma"],2,"Platelets help blood clot." ]],
+  [["The 3Rs of waste management are:",["Read, write, repeat","Reduce, reuse, recycle","Run, rest, recover","Remove, return, repair"],1,"Reduce, reuse and recycle help minimize waste."],["The variety of living organisms is called:",["biodiversity","pollution","erosion","weather"],0,"Biodiversity means the variety of life."],["Which is a renewable energy source?",["Coal","Petroleum","Solar energy","Natural gas"],2,"Solar energy is naturally replenished."]]
+ ]},
+ {name:"Mathematics 1",chapters:["Linear Equations in Two Variables","Quadratic Equations","Arithmetic Progression"],questions:[
+  [["If x + 3 = 7, then x = ?",["3","4","5","10"],1,"Subtract 3 from both sides: x = 7 − 3 = 4."],["The degree of a quadratic equation is:",["1","2","3","4"],1,"A quadratic equation has highest power 2."],["The common difference of 3, 7, 11, 15 is:",["2","3","4","5"],2,"Each term increases by 4, so d = 4."]],
+  [["The roots of x² − 5x + 6 = 0 are:",["1, 6","2, 3","−2, −3","0, 6"],1,"Factor: (x−2)(x−3)=0, so roots are 2 and 3."],["If a pair of linear equations has a unique solution, the lines are:",["parallel","coincident","intersecting","curved"],2,"Two non-parallel lines intersect at one point."],["The nth term of an AP is:",["a+nd","a+(n−1)d","ad+n","n/a"],1,"The nth term is aₙ = a + (n−1)d."]],
+  [["Find the 5th term of AP 2, 5, 8, ...",["11","12","14","15"],2,"a=2, d=3; a₅=2+(5−1)×3=14."],["If a=4 and d=2, the 3rd term is:",["6","8","10","12"],1,"a₃=4+(3−1)×2=8."],["The sum of first n natural numbers is:",["n²","n(n+1)/2","2n","n(n−1)"],1,"The formula is n(n+1)/2."]]
+ ]},
+ {name:"Mathematics 2",chapters:["Similarity","Pythagoras Theorem","Circle"],questions:[
+  [["If two triangles are similar, their corresponding angles are:",["unequal","equal","supplementary","right angles"],1,"Corresponding angles of similar triangles are equal."],["If sides of similar triangles are in ratio 2:3, their perimeters are in ratio:",["4:9","2:3","3:2","1:1"],1,"Perimeters of similar triangles are in the same ratio as corresponding sides."],["A line parallel to one side of a triangle divides the other two sides:",["randomly","proportionally","equally always","at right angles"],1,"By the Basic Proportionality Theorem, the sides are divided proportionally."]],
+  [["In a right triangle, hypotenuse² equals:",["sum of other sides","difference of squares","sum of squares of other two sides","product of sides"],2,"Pythagoras theorem: c² = a² + b²."],["If legs are 3 cm and 4 cm, hypotenuse is:",["5 cm","6 cm","7 cm","8 cm"],0,"c=√(3²+4²)=√25=5 cm."],["The longest side of a right triangle is:",["base","height","hypotenuse","median"],2,"The side opposite the right angle is the hypotenuse."]],
+  [["A tangent to a circle is perpendicular to the radius at:",["centre","point of contact","any point","diameter"],1,"The tangent is perpendicular to the radius at the point of contact."],["The angle in a semicircle is:",["45°","60°","90°","180°"],2,"The angle subtended by a diameter at the circumference is 90°."],["Equal chords of a circle are equidistant from the:",["tangent","centre","circumference","diameter"],1,"Equal chords are equidistant from the centre."]]
+ ]},
+ {name:"History",chapters:["Historiography: Development in the West","Historiography: Indian Tradition","Applied History"],questions:[
+  [["Historiography is the study of:",["maps","writing of history","weather","economics only"],1,"Historiography studies how history is written and interpreted."],["Who is often called the father of history?",["Herodotus","Newton","Einstein","Aristotle"],0,"Herodotus is traditionally known as the father of history."],["Historical sources include:",["only stories","documents and artefacts","only opinions","only predictions"],1,"Documents, inscriptions, artefacts and other evidence are historical sources."]],
+  [["The study of India's past using evidence is part of:",["historiography","astronomy","geometry","botany"],0,"Historiography uses evidence to study and interpret the past."],["An inscription is generally written on:",["stone or metal","water","air","cloth only"],0,"Inscriptions are often engraved on stone or metal."],["A chronicle mainly records:",["events in sequence","chemical formulas","weather forecast","fiction only"],0,"Chronicles record events, often in chronological order."]],
+  [["Museums preserve:",["historical objects","only fresh food","clouds","sound waves"],0,"Museums preserve and display objects of historical and cultural value."],["Archives mainly preserve:",["documents and records","mountains","plants","machines only"],0,"Archives collect and preserve important records and documents."],["Applied history connects history with:",["present-day uses","only mathematics","only sports","future guesses"],0,"Applied history uses historical knowledge in practical fields today."]]
+ ]},
+ {name:"Geography",chapters:["Field Visit","Location and Extent","Physiography and Drainage"],questions:[
+  [["A field visit helps students to:",["observe places directly","avoid learning","memorise only dates","replace maps"],0,"A field visit provides first-hand observation and learning."],["A questionnaire is used to:",["collect information","measure rainfall only","draw mountains","find latitude"],0,"Questionnaires help collect information from people."],["A field report usually includes:",["observations and findings","only jokes","only drawings","only guesses"],0,"A report records the purpose, observations and conclusions."]],
+  [["The shape of the Earth is approximately:",["flat","spherical, slightly flattened at poles","cube","cylinder"],1,"Earth is an oblate spheroid, slightly flattened at the poles."],["The Equator is at:",["0° latitude","0° longitude","90° N","180° longitude"],0,"The Equator is the 0° latitude line."],["The Prime Meridian is at:",["0° latitude","0° longitude","23.5° N","66.5° S"],1,"The Prime Meridian is 0° longitude."]],
+  [["A river and its tributaries form a:",["drainage system","desert","plateau","glacier only"],0,"A river with its tributaries forms a drainage system."],["The Deccan Plateau is mainly made of:",["basaltic lava rocks","coral","sand dunes","ice"],0,"Large parts of the Deccan Plateau are formed from basaltic lava."],["A watershed is:",["boundary between drainage basins","river mouth","deep ocean","type of cloud"],0,"A watershed separates two drainage basins."]]
+ ]}
+];
+let currentSubject=0,currentChapter=0,questions=[],qIndex=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+function show(id){["home","chapters","quiz","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function init(){ $("subjects").innerHTML=""; data.forEach((s,i)=>{let b=document.createElement("button");b.className="subject";b.innerHTML=`${s.name}<small>${s.chapters.length} chapters • Practice quiz</small>`;b.onclick=()=>openSubject(i);$("subjects").appendChild(b)});}
+function goHome(){show("home")}
+function openSubject(i){currentSubject=i;$("subjectTitle").textContent=data[i].name+" — Chapters";$("chapterList").innerHTML="";data[i].chapters.forEach((c,j)=>{let b=document.createElement("button");b.innerHTML=`${j+1}. ${c}<small>Start MCQ practice</small>`;b.onclick=()=>startQuiz(j);$("chapterList").appendChild(b)});show("chapters")}
+function startQuiz(j){currentChapter=j;questions=data[currentSubject].questions[j].map(x=>({q:x[0],opts:x[1],ans:x[2],why:x[3]}));qIndex=0;score=0;show("quiz");renderQuestion()}
+function renderQuestion(){answered=false;let q=questions[qIndex];$("quizTitle").textContent=data[currentSubject].name+" • "+data[currentSubject].chapters[currentChapter];$("counter").textContent=`Question ${qIndex+1} / ${questions.length}`;$("question").textContent=q.q;$("answers").innerHTML="";$("feedback").classList.add("hidden");$("nextBtn").disabled=true;$("nextBtn").textContent=qIndex===questions.length-1?"See Result":"Next Question →";$("liveScore").textContent="Score: "+score;$("bar").style.width=(qIndex/questions.length*100)+"%";q.opts.forEach((op,i)=>{let b=document.createElement("button");b.textContent=String.fromCharCode(65+i)+". "+op;b.onclick=()=>choose(i,b);$("answers").appendChild(b)})}
+function choose(i,btn){if(answered)return;answered=true;let q=questions[qIndex];[...$("answers").children].forEach((b,k)=>{b.disabled=true;if(k===q.ans)b.classList.add("correct")});if(i===q.ans){score++;}else btn.classList.add("wrong");$("feedback").classList.remove("hidden");$("feedback").innerHTML=(i===q.ans?"<b style='color:var(--good)'>Correct!</b> ":"<b style='color:var(--bad)'>Not quite.</b> ")+q.why;$("liveScore").textContent="Score: "+score;$("nextBtn").disabled=false;$("bar").style.width=((qIndex+1)/questions.length*100)+"%"}
+function nextQuestion(){if(!answered)return;if(qIndex<questions.length-1){qIndex++;renderQuestion()}else{show("result");let pct=Math.round(score/questions.length*100);$("resultScore").textContent=score+" / "+questions.length;$("resultText").textContent=`You scored ${pct}%. ${pct>=80?"Excellent work!":pct>=50?"Good effort. Keep practising!":"Keep learning and try again!"}`}}
+function backToChapters(){openSubject(currentSubject)}
+init();
+</script>
+</body>
+</html>
