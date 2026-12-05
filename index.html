@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10th AI Study Quiz</title>
+<style>
+:root{--bg:#0b1220;--panel:#151f33;--panel2:#1c2a43;--text:#eef5ff;--muted:#a9b8ce;--accent:#54c8ff;--good:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:22px 16px;text-align:center;background:#111c30;border-bottom:1px solid #2b3c58}
+header h1{margin:0;font-size:25px}header p{color:var(--muted);margin:8px 0 0}
+main{max-width:850px;margin:20px auto;padding:0 14px}
+.panel{background:var(--panel);border:1px solid #293a56;border-radius:16px;padding:18px;margin-bottom:16px}
+h2{font-size:20px;margin:0 0 14px}h3{font-size:17px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+button,.tile{border:1px solid #344967;background:var(--panel2);color:var(--text);border-radius:11px;padding:13px;text-align:left;font-size:15px;cursor:pointer}
+button:hover,.tile:hover{border-color:var(--accent);background:#243752}
+button.primary{background:#087eb4;border-color:#087eb4;text-align:center;font-weight:bold}
+button.secondary{text-align:center}
+button:disabled{opacity:.45;cursor:not-allowed}
+.muted{color:var(--muted);font-size:14px}.hidden{display:none!important}
+#crumb{color:var(--muted);font-size:13px;margin-bottom:12px}
+.option{display:block;width:100%;margin:9px 0;text-align:left}
+.option.selected{border-color:var(--accent)}
+.option.correct{border-color:var(--good);background:#123b2b}
+.option.wrong{border-color:var(--bad);background:#451e28}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.progress{height:8px;background:#293a56;border-radius:9px;overflow:hidden;margin:12px 0}
+.progress span{display:block;height:100%;background:var(--accent);width:0}
+#feedback{padding:11px;border-radius:10px;background:#1c2a43;margin-top:12px;line-height:1.5}
+input{width:100%;padding:12px;border-radius:9px;border:1px solid #344967;background:#0d1728;color:white;margin:8px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:480px){header h1{font-size:21px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>📘 10th AI Study Quiz</h1><p>Maharashtra State Board · Learn chapter by chapter</p></header>
+<main>
+ <div id="crumb">Home / Subjects</div>
+ <section class="panel" id="home">
+  <h2>Choose your subject</h2>
+  <div class="grid" id="subjects"></div>
+ </section>
+ <section class="panel hidden" id="chapters">
+  <div class="row"><h2 id="subjectTitle">Chapters</h2><button class="secondary" onclick="goHome()">← Subjects</button></div>
+  <p class="muted">Select a chapter to start its MCQ practice.</p>
+  <div class="grid" id="chapterList"></div>
+ </section>
+ <section class="panel hidden" id="quiz">
+  <div class="row"><h2 id="quizTitle">Quiz</h2><button class="secondary" onclick="backToChapters()">✕ Exit</button></div>
+  <div class="row muted"><span id="counter">Question 1</span><span id="scoreLive">Score: 0</span></div>
+  <div class="progress"><span id="bar"></span></div>
+  <h3 id="question"></h3>
+  <div id="options"></div>
+  <div id="feedback" class="hidden"></div>
+  <div class="row" style="margin-top:14px"><span class="muted" id="bankCount"></span><button class="primary" id="nextBtn" onclick="nextQuestion()" disabled>Next question →</button></div>
+ </section>
+ <section class="panel hidden" id="result">
+  <h2>Quiz completed 🎉</h2><p id="resultText"></p>
+  <div class="row"><button class="primary" onclick="restartQuiz()">Try again</button><button class="secondary" onclick="backToChapters()">All chapters</button></div>
+ </section>
+ <section class="panel">
+  <h3>About the question bank</h3>
+  <p class="muted">This is the working single-file website structure. Each chapter displays the number of questions actually added to its bank. Add and verify board-level questions chapter-wise before using it as a 100-question test; the site will not invent repeated questions to fill the count.</p>
+ </section>
+</main>
+<footer>10th AI Study Quiz · Practice regularly and understand every answer.</footer>
+<script>
+const curriculum = [
+ {name:"Marathi",chapters:["गद्य","पद्य","स्थूलवाचन","व्याकरण","लेखन कौशल्य"]},
+ {name:"Hindi",chapters:["गद्य","पद्य","पूरक पठन","व्याकरण","लेखन"]},
+ {name:"English",chapters:[" prose","Poetry","Grammar","Writing Skills","Reading Skills"]},
+ {name:"Science 1",chapters:["Gravitation","Periodic Classification of Elements","Chemical Reactions and Equations","Effects of Electric Current","Heat","Refraction of Light","Lenses","Metallurgy","Carbon Compounds","Space Missions"]},
+ {name:"Science 2",chapters:["Heredity and Evolution","Life Processes in Living Organisms Part 1","Life Processes in Living Organisms Part 2","Environmental Management","Towards Green Energy","Animal Classification","Introduction to Microbiology","Cell Biology and Biotechnology","Social Health","Disaster Management"]},
+ {name:"Mathematics 1",chapters:["Linear Equations in Two Variables","Quadratic Equations","Arithmetic Progression","Financial Planning","Probability","Statistics"]},
+ {name:"Mathematics 2",chapters:["Similarity","Pythagoras Theorem","Circle","Geometric Constructions","Coordinate Geometry","Trigonometry","Mensuration"]},
+ {name:"History",chapters:["Historiography: Development in the West","Historiography: Indian Tradition","Applied History","History of Indian Arts","Mass Media and History","Entertainment and History","Sports and History","Tourism and History","Heritage Management"]},
+ {name:"Geography",chapters:["Field Visit","Location and Extent","Physiography and Drainage","Climate","Natural Vegetation and Wildlife","Population","Human Settlements","Economy and Occupations","Tourism, Transport and Communication"]}
+];
+// Add reviewed MCQs here. Keep the chapter name exactly as shown above.
+// Format: "Subject|Chapter": [{q:"...",o:["A","B","C","D"],a:0,e:"Explanation"}]
+const BANK = {
+ "Science 1|Gravitation":[
+  {q:"The force that attracts objects towards the Earth is called:",o:["Frictional force","Gravitational force","Magnetic force","Muscular force"],a:1,e:"Earth attracts objects due to gravitational force."},
+  {q:"The SI unit of universal gravitational constant G is:",o:["N kg² m⁻²","N m² kg⁻²","kg m s⁻¹","N m⁻²"],a:1,e:"The SI unit of G is N m² kg⁻²."},
+  {q:"The value of acceleration due to gravity near Earth's surface is approximately:",o:["9.8 m/s²","98 m/s²","0.98 m/s²","ลัง 10 m/s"],a:0,e:"The average value is about 9.8 m/s²."},
+  {q:"The weight of an object is:",o:["Its mass","Gravitational force acting on it","Its volume","Its density"],a:1,e:"Weight is the gravitational force on an object."},
+  {q:"Which quantity remains constant when an object is taken from Earth to the Moon?",o:["Weight","Mass","Acceleration due to gravity","Gravitational force"],a:1,e:"Mass is independent of location; weight changes with gravity."},
+  {q:"If the distance between two masses is doubled, gravitational force becomes:",o:["Twice","Half","One-fourth","Four times"],a:2,e:"Gravitational force is inversely proportional to the square of distance."},
+  {q:"The path followed by a planet around the Sun is generally:",o:["Circular only","Elliptical","Straight","Parabolic"],a:1,e:"Planets move in elliptical orbits."},
+  {q:"The value of g on the Moon is approximately:",o:["Same as Earth","One-sixth of Earth","Six times Earth","Zero"],a:1,e:"Moon's gravitational acceleration is about one-sixth of Earth's."},
+  {q:"The force of gravitation between two objects is always:",o:["Repulsive","Attractive","Zero","Electrical"],a:1,e:"Gravity between masses is attractive."},
+  {q:"The scientist who formulated the universal law of gravitation was:",o:["Galileo","Newton","Einstein","Kepler"],a:1,e:"Isaac Newton formulated the universal law of gravitation."}
+ ],
+ "Mathematics 1|Arithmetic Progression":[
+  {q:"Which sequence is an arithmetic progression?",o:["2, 4, 8, 16","3, 7, 11, 15","1, 2, 4, 7","1, 4, 9, 16"],a:1,e:"The common difference is 4 in every consecutive pair."},
+  {q:"The common difference of 12, 9, 6, 3, ... is:",o:["3","-3","6","-6"],a:1,e:"9 − 12 = −3."},
+  {q:"The nth term of an AP is:",o:["a + nd","a + (n−1)d","n(a+d)","ad+n"],a:1,e:"The nth term is aₙ = a + (n−1)d."}
+ ],
+ "Mathematics 2|Circle":[
+  {q:"A line that touches a circle at exactly one point is called:",o:["Chord","Secant","Tangent","Diameter"],a:2,e:"A tangent touches the circle at exactly one point."},
+  {q:"The tangent at any point of a circle is ______ to the radius through the point of contact.",o:["Parallel","Perpendicular","Equal","Twice"],a:1,e:"The radius and tangent are perpendicular at the point of contact."}
+ ],
+ "English|Grammar":[
+  {q:"Choose the correct article: He is ___ honest student.",o:["a","an","the","no article"],a:1,e:"Use 'an' before a vowel sound; honest begins with a vowel sound."},
+  {q:"Choose the correct passive voice: 'She writes a letter.'",o:["A letter is written by her.","A letter was written by her.","A letter has written by her.","A letter wrote by her."],a:0,e:"Simple present passive: is/am/are + past participle."}
+ ],
+ "Geography|Climate":[
+  {q:"India receives most of its rainfall from the:",o:["Northeast monsoon","Southwest monsoon","Western disturbances","Local winds"],a:1,e:"The southwest monsoon brings most of India's annual rainfall."}
+ ],
+ "Science 2|Heredity and Evolution":[
+  {q:"The basic unit of heredity is:",o:["Cell","Gene","Tissue","Organ"],a:1,e:"A gene is a functional unit of heredity."}
+ ],
+ "History|Historiography: Development in the West":[
+  {q:"The word 'historiography' is related to:",o:["Writing of history","Study of rocks","Study of maps","Study of climate"],a:0,e:"Historiography refers to the methods and writing of history."}
+ ],
+ "Marathi|व्याकरण":[
+  {q:"'सुंदर' हा कोणता शब्दप्रकार आहे?",o:["नाम","सर्वनाम","विशेषण","क्रियापद"],a:2,e:"'सुंदर' हा नामाबद्दल विशेष माहिती देणारा विशेषण शब्द आहे."}
+ ],
+ "Hindi|व्याकरण":[
+  {q:"'सुंदर' शब्द किस शब्द-भेद का उदाहरण है?",o:["संज्ञा","सर्वनाम","विशेषण","क्रिया"],a:2,e:"'सुंदर' किसी संज्ञा की विशेषता बताता है, इसलिए यह विशेषण है।"}
+ ]
+};
+let subjectNow="",chapterNow="",questions=[],index=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+function show(id){["home","chapters","quiz","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function goHome(){show("home");$("crumb").textContent="Home / Subjects";}
+function openSubject(name){subjectNow=name;$("subjectTitle").textContent=name+" · Chapters";$("chapterList").innerHTML="";
+ const item=curriculum.find(s=>s.name===name);
+ item.chapters.forEach(ch=>{const key=name+"|"+ch;const count=(BANK[key]||[]).length;const b=document.createElement("button");b.innerHTML="<strong>"+ch+"</strong><br><small class='muted'>"+count+" questions added</small>";b.onclick=()=>startQuiz(ch);$("chapterList").appendChild(b);});
+ $("crumb").textContent="Home / "+name;show("chapters");}
+function startQuiz(ch){chapterNow=ch;questions=BANK[subjectNow+"|"+chapterNow]||[];index=0;score=0;
+ if(!questions.length){alert("या chapter साठी प्रश्न अजून जोडलेले नाहीत. BANK मध्ये या chapter चे MCQ जोडा.");return;}
+ $("quizTitle").textContent=subjectNow+" · "+chapterNow;show("quiz");renderQuestion();}
+function renderQuestion(){answered=false;const q=questions[index];$("counter").textContent="Question "+(index+1)+" / "+questions.length;$("scoreLive").textContent="Score: "+score;$("question").textContent=q.q;$("options").innerHTML="";$("feedback").classList.add("hidden");$("nextBtn").disabled=true;$("nextBtn").textContent=index===questions.length-1?"See result":"Next question →";$("bar").style.width=(index/questions.length*100)+"%";$("bankCount").textContent=questions.length+" verified questions in this chapter";
+ q.o.forEach((opt,i)=>{const b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+". "+opt;b.onclick=()=>choose(i,b);$("options").appendChild(b);});}
+function choose(choice,btn){if(answered)return;answered=true;const q=questions[index];[...$("options").children].forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct");});if(choice===q.a){score++;$("feedback").textContent="✓ Correct! "+q.e;}else{btn.classList.add("wrong");$("feedback").textContent="✗ Correct answer: "+String.fromCharCode(65+q.a)+". "+q.o[q.a]+". "+q.e;}$("feedback").classList.remove("hidden");$("scoreLive").textContent="Score: "+score;$("nextBtn").disabled=false;}
+function nextQuestion(){if(!answered)return;index++;if(index<questions.length)renderQuestion();else finish();}
+function finish(){$("bar").style.width="100%";$("resultText").textContent="You scored "+score+" out of "+questions.length+" ("+Math.round(score/questions.length*100)+"%). Keep practising and review the explanations.";show("result");}
+function restartQuiz(){startQuiz(chapterNow);}
+function backToChapters(){openSubject(subjectNow);}
+curriculum.forEach(s=>{const b=document.createElement("button");b.innerHTML="<strong>"+s.name+"</strong><br><small class='muted'>"+s.chapters.length+" chapters</small>";b.onclick=()=>openSubject(s.name);$("subjects").appendChild(b);});
+</script>
+</body>
+</html>
